@@ -1,0 +1,34 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Gestion des utilisateurs et rôles du cahier des charges
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  pseudo    String
+  bio       String?
+  role      String    @default("UTILISATEUR") // UTILISATEUR, JOURNALISTE, EDITEUR, ADMIN
+  articles  Article[]
+  createdAt DateTime  @default(now())
+}
+
+// Workflow de publication des articles
+model Article {
+  id         Int      @id @default(autoincrement())
+  titre      String
+  contenu    String
+  categorie  String   // Politique, Économie, Sport, Culture, Société, International
+  tags       String?  
+  statut     String   @default("SOUMIS") // SOUMIS, EN_REVISION, APPROUVE, REJETE
+  motifRejet String?  
+  auteurId   Int
+  auteur     User     @relation(fields: [auteurId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
